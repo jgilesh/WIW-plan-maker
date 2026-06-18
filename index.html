@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Find Your Plan — demystified</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #F5F0E8; font-family: system-ui,-apple-system,sans-serif; color: #1a1108; min-height: 100vh; }
+
+  .topbar { background:#1a1108; padding:12px 28px; display:flex; justify-content:space-between; align-items:center; }
+  .topbar-logo { font-family:Georgia,serif; font-style:italic; font-size:1.3rem; color:#fff; letter-spacing:-0.01em; }
+  .topbar-label { font-size:0.58rem; font-weight:700; letter-spacing:0.16em; text-transform:uppercase; color:#9a7a55; }
+  .topbar-dot { width:22px; height:22px; background:#F5853F; border-radius:5px; }
+
+  .wrap { max-width:680px; margin:0 auto; padding:44px 20px 64px; }
+
+  @keyframes fadeUp { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
+  .fade { animation:fadeUp 0.35s ease both; }
+
+  footer { text-align:center; padding:24px; font-size:0.65rem; color:#b0a090; letter-spacing:0.05em; border-top:1px solid #e8ddd0; margin-top:40px; }
+
+  /* Progress bar */
+  .progress-wrap { margin-bottom:32px; }
+  .progress-label { font-size:0.7rem; letter-spacing:0.1em; text-transform:uppercase; color:#8a7560; margin-bottom:8px; display:flex; justify-content:space-between; }
+  .progress-track { height:6px; background:#e8ddd0; border-radius:4px; overflow:hidden; }
+  .progress-fill { height:100%; background:linear-gradient(to right,#F5853F,#C4A460); border-radius:4px; transition:width 0.3s ease; }
+
+  /* Intro card */
+  .intro-card { background:#fffcf7; border:1px solid #e8ddd0; border-radius:16px; padding:2.2rem 2rem; position:relative; overflow:hidden; }
+  .intro-card::before { content:""; position:absolute; top:0; left:0; width:100%; height:5px; background:linear-gradient(to right,#F5853F,#C4A460); }
+  .intro-eyebrow { display:inline-block; background:#fff4eb; border:1px solid #fad0a8; color:#F5853F; font-size:0.6rem; font-weight:700; letter-spacing:0.16em; text-transform:uppercase; padding:3px 14px; border-radius:999px; margin-bottom:16px; }
+  .intro-card h1 { font-family:Georgia,serif; font-size:clamp(1.7rem,5vw,2.3rem); color:#1a1108; letter-spacing:-0.03em; line-height:1.2; margin-bottom:14px; }
+  .intro-card p { font-size:0.92rem; color:#5a4a38; line-height:1.7; margin-bottom:1rem; }
+  .intro-card .disclaimer { background:#f7f0e6; border-radius:10px; padding:1rem 1.2rem; font-size:0.85rem; color:#6a5540; line-height:1.6; margin:1.2rem 0 1.6rem; }
+  .btn-primary { background:#F5853F; color:#fff; border:none; border-radius:10px; padding:0.85rem 1.8rem; font-size:0.92rem; font-weight:700; letter-spacing:0.02em; cursor:pointer; transition:background 0.15s, transform 0.15s; font-family:system-ui,sans-serif; }
+  .btn-primary:hover { background:#e3753a; transform:translateY(-1px); }
+  .btn-primary:disabled { background:#e0d2bc; cursor:not-allowed; transform:none; }
+  .btn-secondary { background:transparent; color:#8a7560; border:1.5px solid #ddd0bc; border-radius:10px; padding:0.85rem 1.6rem; font-size:0.92rem; font-weight:600; cursor:pointer; font-family:system-ui,sans-serif; transition:border-color 0.15s, color 0.15s; }
+  .btn-secondary:hover { border-color:#F5853F; color:#F5853F; }
+  .btn-row { display:flex; justify-content:space-between; align-items:center; margin-top:8px; gap:12px; }
+
+  /* Question card */
+  .q-card { background:#fffcf7; border:1px solid #e8ddd0; border-radius:16px; padding:2rem; }
+  .q-section-tag { font-size:0.65rem; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; padding:3px 10px; border-radius:999px; display:inline-block; margin-bottom:14px; }
+  .q-section-tag.path { background:#fff4eb; color:#F5853F; }
+  .q-section-tag.knowledge { background:#eef0fb; color:#7C5CBF; }
+  .q-text { font-family:Georgia,serif; font-size:1.3rem; color:#1a1108; line-height:1.35; margin-bottom:1.6rem; }
+
+  .option-list { display:flex; flex-direction:column; gap:10px; margin-bottom:1.8rem; }
+  .option-btn { display:flex; align-items:center; gap:12px; text-align:left; background:#fff; border:1.5px solid #e8ddd0; border-radius:10px; padding:0.9rem 1.1rem; cursor:pointer; font-size:0.9rem; color:#3d2a14; font-family:system-ui,sans-serif; transition:border-color 0.15s, background 0.15s; width:100%; }
+  .option-btn:hover { border-color:#F5853F; background:#fff9f2; }
+  .option-btn.selected { border-color:#F5853F; background:#fff4eb; font-weight:600; }
+  .option-btn .dot { width:18px; height:18px; border-radius:50%; border:1.5px solid #ddd0bc; flex-shrink:0; position:relative; }
+  .option-btn.selected .dot { border-color:#F5853F; }
+  .option-btn.selected .dot::after { content:""; position:absolute; top:3px; left:3px; width:9px; height:9px; border-radius:50%; background:#F5853F; }
+  .option-btn.idk { border-style:dashed; color:#8a7560; font-style:italic; }
+  .option-btn.idk.selected { border-style:solid; }
+
+  /* Review screen */
+  .review-item { background:#fffcf7; border:1px solid #e8ddd0; border-radius:12px; padding:1.1rem 1.3rem; margin-bottom:10px; display:flex; justify-content:space-between; align-items:flex-start; gap:14px; }
+  .review-q { font-size:0.8rem; color:#8a7560; margin-bottom:4px; line-height:1.4; }
+  .review-a { font-size:0.92rem; color:#1a1108; font-weight:600; }
+  .review-a.unanswered { color:#D94F2A; font-weight:600; }
+  .review-edit { background:none; border:none; color:#F5853F; font-size:0.78rem; font-weight:700; cursor:pointer; white-space:nowrap; padding:4px 0; flex-shrink:0; }
+  .review-section-label { font-size:0.72rem; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:#8a7560; margin:1.6rem 0 0.8rem; }
+  .review-section-label:first-child { margin-top:0; }
+
+  /* Result screen */
+  .result-hero { background:linear-gradient(140deg,#1a1108 0%,#2c1d0e 55%,#3d2a14 100%); border-radius:16px; padding:2.4rem 2rem; text-align:center; margin-bottom:1.6rem; position:relative; overflow:hidden; }
+  .result-eyebrow { display:inline-block; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.14); color:#d4a87a; font-size:0.62rem; font-weight:700; letter-spacing:0.16em; text-transform:uppercase; padding:4px 14px; border-radius:999px; margin-bottom:16px; }
+  .result-hero h1 { font-family:Georgia,serif; font-size:clamp(1.7rem,5vw,2.3rem); color:#fff; letter-spacing:-0.02em; line-height:1.25; margin-bottom:10px; }
+  .result-hero p { color:#d4a87a; font-size:0.9rem; max-width:440px; margin:0 auto; line-height:1.6; }
+
+  .score-card { background:#fffcf7; border:1px solid #e8ddd0; border-radius:14px; padding:1.4rem 1.6rem; display:flex; align-items:center; justify-content:space-between; margin-bottom:1.6rem; gap:16px; flex-wrap:wrap; }
+  .score-label { font-size:0.68rem; letter-spacing:0.12em; text-transform:uppercase; color:#8a7560; margin-bottom:4px; }
+  .score-num { font-family:Georgia,serif; font-size:1.8rem; color:#1a1108; font-weight:700; }
+  .score-bar-track { flex:1; min-width:140px; height:8px; background:#e8ddd0; border-radius:4px; overflow:hidden; margin:0 16px; }
+  .score-bar-fill { height:100%; border-radius:4px; transition:width 0.5s ease; }
+  .score-level-tag { font-size:0.7rem; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; padding:5px 12px; border-radius:999px; }
+
+  .plan-card { background:#fffcf7; border:1px solid #e8ddd0; border-radius:14px; padding:1.8rem 1.9rem; margin-bottom:1.6rem; }
+  .plan-card p.intro-line { font-size:0.95rem; color:#5a4a38; line-height:1.7; margin-bottom:1.4rem; }
+  .step-item { display:flex; gap:14px; padding:0.9rem 0; border-top:1px solid #e8ddd0; }
+  .step-item:first-of-type { border-top:none; }
+  .step-num { width:26px; height:26px; border-radius:8px; background:#F5853F; color:#fff; font-weight:700; font-size:0.8rem; display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:1px; }
+  .step-source { font-size:0.65rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:#8a7560; margin-bottom:2px; }
+  .step-text { font-size:0.92rem; color:#1a1108; line-height:1.5; }
+
+  .restart-row { text-align:center; margin-top:2rem; }
+  .restart-link { color:#8a7560; font-size:0.82rem; text-decoration:underline; cursor:pointer; background:none; border:none; font-family:system-ui,sans-serif; }
+  .restart-link:hover { color:#F5853F; }
+
+  @media (max-width:480px) {
+    .q-text { font-size:1.1rem; }
+    .intro-card, .q-card, .plan-card { padding:1.5rem 1.3rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <span class="topbar-logo">demystified</span>
+  <span class="topbar-label">Find Your Plan</span>
+  <div class="topbar-dot"></div>
+</div>
+
+<div class="wrap" id="app"></div>
+
+<footer>
+  <span style="font-family:Georgia,serif;font-style:italic;">demystified</span> · For educational purposes only · Not financial advice
+</footer>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+
+var PATH_QUESTIONS = [
+  {
+    text: "What made you join Finances Demystified?",
+    options: [
+      { label: "I want to learn to trade options", path: "options" },
+      { label: "I want to grow my wealth steadily over the long term", path: "investing" },
+      { label: "I want to generate extra income from my investments", path: "income" },
+      { label: "I'm honestly not sure yet, I just know I want to learn", path: "starting" }
+    ]
+  },
+  {
+    text: "How involved do you want to be with your money day to day?",
+    options: [
+      { label: "Very hands-on, I want to actively manage and trade", path: "options" },
+      { label: "Hands-off, I'd rather set it up and let it grow", path: "investing" },
+      { label: "Somewhere in between, I want steady income without constant trading", path: "income" },
+      { label: "I don't know yet, I need to learn the basics first", path: "starting" }
+    ]
+  },
+  {
+    text: "Which of these excites you most?",
+    options: [
+      { label: "Timing a trade well and seeing it pay off", path: "options" },
+      { label: "Watching my portfolio compound over years", path: "investing" },
+      { label: "Getting paid regularly from positions I hold", path: "income" },
+      { label: "None of these make sense to me yet, and that's okay", path: "starting" }
+    ]
+  },
+  {
+    text: "If you had $1,000 to invest today, what would you want to do with it?",
+    options: [
+      { label: "Use it to start learning options trading", path: "options" },
+      { label: "Put it into long-term index funds or stocks", path: "investing" },
+      { label: "Use it to start generating monthly income", path: "income" },
+      { label: "I wouldn't know where to start", path: "starting" }
+    ]
+  },
+  {
+    text: "What does \"success\" look like for you in a year?",
+    options: [
+      { label: "I'm confidently placing options trades on my own", path: "options" },
+      { label: "My portfolio has grown steadily and I understand why", path: "investing" },
+      { label: "I'm earning consistent income from my positions", path: "income" },
+      { label: "I finally understand the basics and feel confident moving forward", path: "starting" }
+    ]
+  },
+  {
+    text: "Have you ever bought a stock or an option before?",
+    options: [
+      { label: "Yes, I've traded options before", path: "options" },
+      { label: "Yes, I've bought stocks but never options", path: "investing" },
+      { label: "No, I haven't done either yet", path: "starting" },
+      { label: "I'm not sure what counts as \"trading\" vs \"investing\"", path: "starting" }
+    ]
+  }
+];
+
+var KNOWLEDGE_QUESTIONS = [
+  {
+    text: "What is a stock?",
+    options: [
+      "A loan you give to a company",
+      "A small ownership share in a company",
+      "A type of bank account",
+      "A fixed amount of money you earn every year"
+    ],
+    correct: 1
+  },
+  {
+    text: "What is an ETF?",
+    options: [
+      "A single company's stock",
+      "A type of savings bond",
+      "A basket of multiple stocks or assets bundled into one investment",
+      "A loan between two investors"
+    ],
+    correct: 2
+  },
+  {
+    text: "What's the difference between buying a stock and trading an options contract?",
+    options: [
+      "They're the same thing",
+      "Buying a stock means owning a share of the company; an option is a contract giving you the right to buy or sell a stock at a set price",
+      "Options are only for companies that don't have stock",
+      "Stocks expire, options don't"
+    ],
+    correct: 1
+  },
+  {
+    text: "What does a candlestick on a stock chart represent?",
+    options: [
+      "The total number of shares ever sold",
+      "The price movement of a stock over a specific time period",
+      "A company's profit for the year",
+      "The dividend paid that month"
+    ],
+    correct: 1
+  },
+  {
+    text: "What does \"support and resistance\" refer to on a chart?",
+    options: [
+      "Customer service for traders",
+      "Price levels where a stock tends to stop and reverse direction",
+      "The strength of a company's balance sheet",
+      "A type of trading fee"
+    ],
+    correct: 1
+  },
+  {
+    text: "What is a call option?",
+    options: [
+      "A contract that gives you the right to sell a stock at a set price",
+      "A contract that gives you the right to buy a stock at a set price",
+      "A phone consultation with a broker",
+      "A guaranteed profit trade"
+    ],
+    correct: 1
+  },
+  {
+    text: "What is a put option?",
+    options: [
+      "A contract that gives you the right to sell a stock at a set price",
+      "A contract that gives you the right to buy a stock at a set price",
+      "A type of stock dividend",
+      "A penalty fee for late trades"
+    ],
+    correct: 0
+  },
+  {
+    text: "What is the \"premium\" in options trading?",
+    options: [
+      "The price you pay to buy the options contract",
+      "The profit you make after closing a trade",
+      "A bonus paid by the broker",
+      "The tax owed on a trade"
+    ],
+    correct: 0
+  },
+  {
+    text: "What does \"strike price\" mean?",
+    options: [
+      "The current market price of the stock",
+      "The price at which the option allows you to buy or sell the stock",
+      "The highest price the stock has ever reached",
+      "The commission charged by the broker"
+    ],
+    correct: 1
+  },
+  {
+    text: "What does it mean when an option is \"in the money\" (ITM)?",
+    options: [
+      "The option has expired worthless",
+      "The option currently has intrinsic value based on the stock's price",
+      "The trader has made their maximum possible profit",
+      "The option cannot be sold yet"
+    ],
+    correct: 1
+  },
+  {
+    text: "What does \"open interest\" tell you about an option?",
+    options: [
+      "How many shares the company has issued",
+      "How many contracts are currently open and not yet closed, a measure of liquidity",
+      "How much profit other traders made",
+      "How many days are left until expiration"
+    ],
+    correct: 1
+  },
+  {
+    text: "What does Delta measure?",
+    options: [
+      "How fast an option loses value each day",
+      "How much an option's price is expected to move relative to a $1 move in the stock",
+      "The total cost of the contract",
+      "The number of contracts in a trade"
+    ],
+    correct: 1
+  },
+  {
+    text: "What does Theta measure?",
+    options: [
+      "How much value an option loses each day due to time passing",
+      "How sensitive an option is to stock price changes",
+      "The total volume traded that day",
+      "The strike price relative to the current price"
+    ],
+    correct: 0
+  },
+  {
+    text: "What is a covered call?",
+    options: [
+      "Buying a call option with no stock owned",
+      "Selling a call option on a stock you already own, to generate income",
+      "A call option that has no expiration date",
+      "A guaranteed-profit options strategy"
+    ],
+    correct: 1
+  }
+];
+
+var IDK_LABEL = "I don't know";
+
+var PATH_LABELS = {
+  options: "Options Trading",
+  investing: "Long-Term Investing",
+  income: "Income Generation",
+  starting: "Just Starting Out"
+};
+
+var LEVEL_COLORS = {
+  Beginner: "#D94F2A",
+  Intermediate: "#C4A460",
+  Advanced: "#0D9E6E"
+};
+
+// ============================================================
+// PLAN CONTENT (12 plans)
+// ============================================================
+
+var PLANS = {
+  "options_Beginner": {
+    headline: "Your Path: Options Trading — Starting With the Foundation",
+    intro: "Before jumping into options, you'll spend a little time on the fundamentals so the rest clicks faster.",
+    steps: [
+      { source: "Investing DemystiFied", text: "Module 2: Financial Markets — Lesson 3 (Intro to Trading), Lesson 7 (Intro to Options)" },
+      { source: "Investing DemystiFied", text: "Module 3: Stocks 101 — Lesson 2 (Technical Analysis Core Concepts)" },
+      { source: "Options 101", text: "Module 1: Intro to Options" },
+      { source: "Options 101", text: "Module 2: The Options Chain" },
+      { source: "Options 101", text: "Continue through the remaining modules in order" }
+    ]
+  },
+  "options_Intermediate": {
+    headline: "Your Path: Options Trading — Sharpening Your Read",
+    intro: "You know the basics. Now it's about reading the market and timing your entries.",
+    steps: [
+      { source: "Options 101", text: "Module 3: Technical Analysis" },
+      { source: "Options 101", text: "Module 4: The Setup" },
+      { source: "Options 101", text: "Module 5: The Exit" },
+      { source: "Options 101", text: "Module 6: Trading Styles" },
+      { source: "Tool", text: "Pre-Trade Checklist, introduced here for the first time" }
+    ]
+  },
+  "options_Advanced": {
+    headline: "Your Path: Options Trading — Building Your Edge",
+    intro: "You've got the fundamentals down. Time to add structure and strategy.",
+    steps: [
+      { source: "Options 101", text: "Module 6: Trading Styles (if not yet reviewed)" },
+      { source: "Options 101", text: "Module 9: Advanced Strategies" },
+      { source: "Options 101", text: "Module 10: The Trader's Plan" },
+      { source: "Options Demystified", text: "Module 5: Advanced Strategies (Covered Calls, Straddles & Strangles, Spreads)" },
+      { source: "Tool", text: "The Trader's Journal, introduced here" }
+    ]
+  },
+  "investing_Beginner": {
+    headline: "Your Path: Long-Term Investing — Building Your Base",
+    intro: "Before thinking about growth, you'll get clear on what you actually own when you invest.",
+    steps: [
+      { source: "Investing DemystiFied", text: "Module 0: Welcome (mindset lessons)" },
+      { source: "Investing DemystiFied", text: "Module 2: Financial Markets — Lessons 1 through 6" },
+      { source: "Investing DemystiFied", text: "Module 3: Stocks 101" },
+      { source: "Options 101", text: "Module 1: Intro to Options, for context only, not depth" }
+    ]
+  },
+  "investing_Intermediate": {
+    headline: "Your Path: Long-Term Investing — Strengthening Your Strategy",
+    intro: "You understand the market. Now it's about portfolio thinking and discipline.",
+    steps: [
+      { source: "Investing DemystiFied", text: "Module 2 — Lesson 4 (Portfolio Balancing), Lesson 5 (Stock Scaling), Lesson 6 (Bonds)" },
+      { source: "Investing DemystiFied", text: "Module 1: Build Your Mindset — Lesson 4 (Market Neutral Risk Management)" },
+      { source: "Options 101", text: "Module 3: Technical Analysis, for chart literacy" }
+    ]
+  },
+  "investing_Advanced": {
+    headline: "Your Path: Long-Term Investing — Refining the Long Game",
+    intro: "You've got a handle on the fundamentals. This is about long-term portfolio construction.",
+    steps: [
+      { source: "Investing DemystiFied", text: "Module 1: Build Your Mindset, in full" },
+      { source: "Investing DemystiFied", text: "Module 2: Financial Markets, in full" },
+      { source: "Options 101", text: "Module 10: The Trader's Plan — the planning and psychology pieces apply broadly" },
+      { source: "Optional", text: "If income strategies interest you, see the Income Generation path" }
+    ]
+  },
+  "income_Beginner": {
+    headline: "Your Path: Income Generation — Laying the Groundwork",
+    intro: "Income strategies require understanding stocks and options first, so we'll start there.",
+    steps: [
+      { source: "Investing DemystiFied", text: "Module 2 — Lesson 7 (Intro to Options)" },
+      { source: "Options 101", text: "Module 1: Intro to Options" },
+      { source: "Options 101", text: "Module 2: The Options Chain" },
+      { source: "Options 101", text: "Module 8: Selling Options for Income, once the foundation is in place" }
+    ]
+  },
+  "income_Intermediate": {
+    headline: "Your Path: Income Generation — Putting It to Work",
+    intro: "You know enough to start. Now it's about applying it consistently.",
+    steps: [
+      { source: "Options 101", text: "Module 8: Selling Options for Income" },
+      { source: "Options Demystified", text: "Module 5 — Lesson 2 (Covered Calls)" },
+      { source: "Options 101", text: "Module 2: The Options Chain, review, since income strategies lean heavily on the chain" },
+      { source: "Tool", text: "Pre-Trade Checklist" }
+    ]
+  },
+  "income_Advanced": {
+    headline: "Your Path: Income Generation — Maximizing Efficiency",
+    intro: "You're ready to combine income strategies with more advanced structure.",
+    steps: [
+      { source: "Options 101", text: "Module 8: Selling Options for Income, full review" },
+      { source: "Options 101", text: "Module 9: Advanced Strategies" },
+      { source: "Options Demystified", text: "Module 5, in full (Covered Calls, Straddles & Strangles, Spreads)" },
+      { source: "Tool", text: "The Trader's Journal, for tracking recurring income trades" }
+    ]
+  },
+  "starting_Beginner": {
+    headline: "Your Path: Getting Oriented",
+    intro: "You're right where most people start, and that's a great place to be. Let's build a foundation, then you can choose where to go next.",
+    steps: [
+      { source: "Investing DemystiFied", text: "Module 0: Welcome" },
+      { source: "Investing DemystiFied", text: "Module 2: Financial Markets — Lessons 1 through 3" },
+      { source: "Options 101", text: "Module 1: Intro to Options, just enough to know what it is" },
+      { source: "Next step", text: "Once you've gone through this, consider retaking this quiz to find a more specific path: Options Trading, Long-Term Investing, or Income Generation" }
+    ]
+  },
+  "starting_Intermediate": {
+    headline: "Your Path: Choosing Your Direction",
+    intro: "You already know more than you might think. Here's a quick look at where that knowledge could take you.",
+    steps: [
+      { source: "Explore", text: "Options Trading — for those who want to actively trade" },
+      { source: "Explore", text: "Long-Term Investing — for those who want steady, hands-off growth" },
+      { source: "Explore", text: "Income Generation — for those who want regular income from positions held" },
+      { source: "Options 101", text: "Module 3: Technical Analysis — a useful next step no matter which path you choose" }
+    ]
+  },
+  "starting_Advanced": {
+    headline: "Your Path: You're Ready, Just Pick a Lane",
+    intro: "You clearly know your way around the basics. The only thing left is deciding what you want to focus on.",
+    steps: [
+      { source: "Explore", text: "Options Trading — see the Intermediate or Advanced Options Trading plan" },
+      { source: "Explore", text: "Long-Term Investing — see the Intermediate or Advanced Long-Term Investing plan" },
+      { source: "Explore", text: "Income Generation — see the Intermediate or Advanced Income Generation plan" },
+      { source: "Next step", text: "Retake this quiz selecting a specific path for a more tailored plan" }
+    ]
+  }
+};
+
+// ============================================================
+// STATE
+// ============================================================
+
+var TOTAL_PATH = PATH_QUESTIONS.length;
+var TOTAL_KNOWLEDGE = KNOWLEDGE_QUESTIONS.length;
+var TOTAL_Q = TOTAL_PATH + TOTAL_KNOWLEDGE;
+
+var state = {
+  screen: "intro",      // intro | question | review | result
+  qIndex: 0,             // 0-based index into combined question list
+  pathAnswers: new Array(TOTAL_PATH).fill(null),       // index of selected option
+  knowledgeAnswers: new Array(TOTAL_KNOWLEDGE).fill(null) // index of selected option, or -1 for IDK
+};
+
+function getCombinedQuestion(i) {
+  if (i < TOTAL_PATH) {
+    return { type: "path", localIndex: i, data: PATH_QUESTIONS[i] };
+  } else {
+    var li = i - TOTAL_PATH;
+    return { type: "knowledge", localIndex: li, data: KNOWLEDGE_QUESTIONS[li] };
+  }
+}
+
+function isAnswered(i) {
+  var q = getCombinedQuestion(i);
+  if (q.type === "path") return state.pathAnswers[q.localIndex] !== null;
+  return state.knowledgeAnswers[q.localIndex] !== null;
+}
+
+function allAnswered() {
+  for (var i = 0; i < TOTAL_Q; i++) { if (!isAnswered(i)) return false; }
+  return true;
+}
+
+// ============================================================
+// SCORING
+// ============================================================
+
+function computePath() {
+  var counts = { options: 0, investing: 0, income: 0, starting: 0 };
+  for (var i = 0; i < TOTAL_PATH; i++) {
+    var ansIdx = state.pathAnswers[i];
+    if (ansIdx !== null) {
+      var p = PATH_QUESTIONS[i].options[ansIdx].path;
+      counts[p]++;
+    }
+  }
+  var best = "starting", bestCount = -1;
+  var order = ["options", "investing", "income", "starting"];
+  for (var j = 0; j < order.length; j++) {
+    if (counts[order[j]] > bestCount) { bestCount = counts[order[j]]; best = order[j]; }
+  }
+  return best;
+}
+
+function computeKnowledge() {
+  var correct = 0;
+  for (var i = 0; i < TOTAL_KNOWLEDGE; i++) {
+    var ansIdx = state.knowledgeAnswers[i];
+    if (ansIdx !== null && ansIdx === KNOWLEDGE_QUESTIONS[i].correct) correct++;
+  }
+  var level, scoreMin, scoreMax;
+  if (correct <= 4) { level = "Beginner"; scoreMin = 15; scoreMax = 35; }
+  else if (correct <= 9) { level = "Intermediate"; scoreMin = 45; scoreMax = 70; }
+  else { level = "Advanced"; scoreMin = 75; scoreMax = 95; }
+
+  // scale within bracket based on position
+  var bracketCorrectMin, bracketCorrectMax;
+  if (level === "Beginner") { bracketCorrectMin = 0; bracketCorrectMax = 4; }
+  else if (level === "Intermediate") { bracketCorrectMin = 5; bracketCorrectMax = 9; }
+  else { bracketCorrectMin = 10; bracketCorrectMax = 14; }
+
+  var range = bracketCorrectMax - bracketCorrectMin;
+  var pos = range > 0 ? (correct - bracketCorrectMin) / range : 0;
+  var score = Math.round(scoreMin + pos * (scoreMax - scoreMin));
+
+  return { correct: correct, level: level, score: score };
+}
+
+// ============================================================
+// RENDER
+// ============================================================
+
+function el(tag, attrs, children) {
+  var e = document.createElement(tag);
+  if (attrs) {
+    for (var k in attrs) {
+      if (k === "class") e.className = attrs[k];
+      else if (k === "html") e.innerHTML = attrs[k];
+      else if (k === "onclick") e.addEventListener("click", attrs[k]);
+      else e.setAttribute(k, attrs[k]);
+    }
+  }
+  if (children) {
+    children.forEach(function(c) {
+      if (typeof c === "string") e.appendChild(document.createTextNode(c));
+      else if (c) e.appendChild(c);
+    });
+  }
+  return e;
+}
+
+function render() {
+  var app = document.getElementById("app");
+  app.innerHTML = "";
+  var node;
+  if (state.screen === "intro") node = renderIntro();
+  else if (state.screen === "question") node = renderQuestion();
+  else if (state.screen === "review") node = renderReview();
+  else node = renderResult();
+  node.classList.add("fade");
+  app.appendChild(node);
+  window.scrollTo(0, 0);
+}
+
+function renderIntro() {
+  var card = el("div", { class: "intro-card" }, [
+    el("span", { class: "intro-eyebrow" }, ["🧭 Personalized Plan"]),
+    el("h1", null, ["Find Your Plan"]),
+    el("p", null, ["Answer a few questions about your goals and what you already know, and we'll point you to exactly where to start in the curriculum."]),
+    el("div", { class: "disclaimer" }, ["Fill out the questions to the best of your knowledge so you get an accurate path. There's no wrong answer here, this isn't a test of how much you know, it's how we figure out the best place for you to start. If you're unsure about a knowledge question, it's okay to say so."]),
+    el("button", { class: "btn-primary", onclick: function() {
+      state.screen = "question";
+      state.qIndex = 0;
+      render();
+    } }, ["Let's Begin →"])
+  ]);
+  return card;
+}
+
+function renderQuestion() {
+  var i = state.qIndex;
+  var q = getCombinedQuestion(i);
+  var wrap = el("div", null, []);
+
+  // progress
+  var pct = Math.round((i / TOTAL_Q) * 100);
+  var progress = el("div", { class: "progress-wrap" }, [
+    el("div", { class: "progress-label" }, [
+      el("span", null, ["Question " + (i + 1) + " of " + TOTAL_Q]),
+      el("span", null, [pct + "%"])
+    ]),
+    el("div", { class: "progress-track" }, [
+      el("div", { class: "progress-fill", style: "width:" + pct + "%" })
+    ])
+  ]);
+  wrap.appendChild(progress);
+
+  var card = el("div", { class: "q-card" });
+  var tag = el("span", { class: "q-section-tag " + (q.type === "path" ? "path" : "knowledge") },
+    [q.type === "path" ? "Your Goals" : "Your Knowledge"]);
+  card.appendChild(tag);
+  card.appendChild(el("div", { class: "q-text" }, [q.data.text]));
+
+  var optionList = el("div", { class: "option-list" });
+
+  if (q.type === "path") {
+    q.data.options.forEach(function(opt, idx) {
+      var selected = state.pathAnswers[q.localIndex] === idx;
+      var btn = el("button", {
+        class: "option-btn" + (selected ? " selected" : ""),
+        onclick: function() {
+          state.pathAnswers[q.localIndex] = idx;
+          goNext();
+        }
+      }, [el("span", { class: "dot" }), el("span", null, [opt.label])]);
+      optionList.appendChild(btn);
+    });
+  } else {
+    q.data.options.forEach(function(optLabel, idx) {
+      var selected = state.knowledgeAnswers[q.localIndex] === idx;
+      var btn = el("button", {
+        class: "option-btn" + (selected ? " selected" : ""),
+        onclick: function() {
+          state.knowledgeAnswers[q.localIndex] = idx;
+          goNext();
+        }
+      }, [el("span", { class: "dot" }), el("span", null, [optLabel])]);
+      optionList.appendChild(btn);
+    });
+    // IDK option, fixed value -1
+    var idkSelected = state.knowledgeAnswers[q.localIndex] === -1;
+    var idkBtn = el("button", {
+      class: "option-btn idk" + (idkSelected ? " selected" : ""),
+      onclick: function() {
+        state.knowledgeAnswers[q.localIndex] = -1;
+        goNext();
+      }
+    }, [el("span", { class: "dot" }), el("span", null, [IDK_LABEL])]);
+    optionList.appendChild(idkBtn);
+  }
+
+  card.appendChild(optionList);
+
+  var btnRow = el("div", { class: "btn-row" });
+  if (i > 0) {
+    btnRow.appendChild(el("button", { class: "btn-secondary", onclick: function() {
+      state.qIndex = i - 1;
+      render();
+    } }, ["← Back"]));
+  } else {
+    btnRow.appendChild(el("span"));
+  }
+  card.appendChild(btnRow);
+
+  wrap.appendChild(card);
+  return wrap;
+}
+
+function goNext() {
+  if (state.qIndex < TOTAL_Q - 1) {
+    state.qIndex = state.qIndex + 1;
+  } else {
+    state.screen = "review";
+  }
+  render();
+}
+
+function renderReview() {
+  var wrap = el("div", null, []);
+  wrap.appendChild(el("div", { class: "intro-eyebrow" }, ["📋 Review Your Answers"]));
+  wrap.appendChild(el("h1", { style: "font-family:Georgia,serif;font-size:1.6rem;margin:14px 0 8px;letter-spacing:-0.02em;" }, ["Take a look before submitting"]));
+  wrap.appendChild(el("p", { style: "color:#8a7560;font-size:0.88rem;margin-bottom:1.6rem;line-height:1.6;" }, ["You can edit any answer below. When everything looks right, submit to get your plan."]));
+
+  wrap.appendChild(el("div", { class: "review-section-label" }, ["Your Goals"]));
+  for (var i = 0; i < TOTAL_PATH; i++) {
+    wrap.appendChild(renderReviewItem(i));
+  }
+  wrap.appendChild(el("div", { class: "review-section-label" }, ["Your Knowledge"]));
+  for (var j = TOTAL_PATH; j < TOTAL_Q; j++) {
+    wrap.appendChild(renderReviewItem(j));
+  }
+
+  var allDone = allAnswered();
+  var btnRow = el("div", { style: "margin-top:1.8rem;text-align:center;" }, [
+    el("button", {
+      class: "btn-primary",
+      style: allDone ? "" : "opacity:0.5;",
+      onclick: function() {
+        if (!allAnswered()) return;
+        state.screen = "result";
+        render();
+      }
+    }, ["Get My Plan →"])
+  ]);
+  if (!allDone) {
+    btnRow.appendChild(el("p", { style: "color:#D94F2A;font-size:0.8rem;margin-top:10px;" }, ["Please answer every question before submitting."]));
+  }
+  wrap.appendChild(btnRow);
+
+  return wrap;
+}
+
+function renderReviewItem(i) {
+  var q = getCombinedQuestion(i);
+  var answerLabel, answered;
+  if (q.type === "path") {
+    var pAns = state.pathAnswers[q.localIndex];
+    answered = pAns !== null;
+    answerLabel = answered ? q.data.options[pAns].label : "Not answered yet";
+  } else {
+    var kAns = state.knowledgeAnswers[q.localIndex];
+    answered = kAns !== null;
+    answerLabel = answered ? (kAns === -1 ? IDK_LABEL : q.data.options[kAns]) : "Not answered yet";
+  }
+  var item = el("div", { class: "review-item" }, [
+    el("div", null, [
+      el("div", { class: "review-q" }, [q.data.text]),
+      el("div", { class: answered ? "review-a" : "review-a unanswered" }, [answerLabel])
+    ]),
+    el("button", { class: "review-edit", onclick: function() {
+      state.qIndex = i;
+      state.screen = "question";
+      render();
+    } }, ["Edit"])
+  ]);
+  return item;
+}
+
+function renderResult() {
+  var path = computePath();
+  var knowledge = computeKnowledge();
+  var planKey = path + "_" + knowledge.level;
+  var plan = PLANS[planKey];
+
+  var wrap = el("div", null, []);
+
+  var hero = el("div", { class: "result-hero" }, [
+    el("span", { class: "result-eyebrow" }, [PATH_LABELS[path]]),
+    el("h1", null, [plan.headline]),
+    el("p", null, [plan.intro])
+  ]);
+  wrap.appendChild(hero);
+
+  var levelColor = LEVEL_COLORS[knowledge.level];
+  var scoreCard = el("div", { class: "score-card" }, [
+    el("div", null, [
+      el("div", { class: "score-label" }, ["Your Knowledge Score"]),
+      el("div", { class: "score-num" }, [knowledge.score + " / 100"])
+    ]),
+    el("div", { class: "score-bar-track" }, [
+      el("div", { class: "score-bar-fill", style: "width:" + knowledge.score + "%;background:" + levelColor + ";" })
+    ]),
+    el("span", { class: "score-level-tag", style: "background:" + levelColor + "22;color:" + levelColor + ";" }, [knowledge.level])
+  ]);
+  wrap.appendChild(scoreCard);
+
+  var planCard = el("div", { class: "plan-card" }, [
+    el("p", { class: "intro-line" }, ["Here's your recommended sequence:"])
+  ]);
+  plan.steps.forEach(function(step, idx) {
+    planCard.appendChild(el("div", { class: "step-item" }, [
+      el("div", { class: "step-num" }, [String(idx + 1)]),
+      el("div", null, [
+        el("div", { class: "step-source" }, [step.source]),
+        el("div", { class: "step-text" }, [step.text])
+      ])
+    ]));
+  });
+  wrap.appendChild(planCard);
+
+  var restartRow = el("div", { class: "restart-row" }, [
+    el("button", { class: "restart-link", onclick: function() {
+      state.screen = "intro";
+      state.qIndex = 0;
+      state.pathAnswers = new Array(TOTAL_PATH).fill(null);
+      state.knowledgeAnswers = new Array(TOTAL_KNOWLEDGE).fill(null);
+      render();
+    } }, ["Retake the quiz"])
+  ]);
+  wrap.appendChild(restartRow);
+
+  return wrap;
+}
+
+render();
+</script>
+</body>
+</html>
